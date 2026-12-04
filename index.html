@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Słówka EN</title>
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Słówka EN">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --text:#1c2128; --muted:#656d76; --line:#d8dee4;
+    --accent:#1f6feb; --accent-soft:#ddf4ff; --ok:#1a7f37; --ok-soft:#dafbe1; --bad:#cf222e; --bad-soft:#ffebe9; --warn:#9a6700; --warn-soft:#fff8c5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8d96a0; --line:#30363d;
+      --accent:#4493f8; --accent-soft:#132339; --ok:#3fb950; --ok-soft:#12261a; --bad:#f85149; --bad-soft:#2d1214; --warn:#d29922; --warn-soft:#2b2111; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  header h1{font-size:20px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{flex:1 1 auto;min-width:64px}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button:active{transform:scale(.98)}
+  button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;width:100%;padding:14px;font-size:17px}
+  button.ghost{background:transparent;border:none;color:var(--accent);padding:6px 8px}
+  button:disabled{opacity:.45;cursor:default}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .modes button{text-align:left;padding:12px}
+  .modes b{display:block}
+  .modes small{color:var(--muted)}
+  .modes button.on small{color:var(--accent)}
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+  .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+  .prompt{font-size:28px;font-weight:700;text-align:center;margin:18px 0 6px;word-break:break-word}
+  .sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:16px}
+  input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .fb{margin:12px 0;padding:12px;border-radius:10px;font-weight:500}
+  .fb.ok{background:var(--ok-soft);color:var(--ok)}
+  .fb.bad{background:var(--bad-soft);color:var(--bad)}
+  .fb.warn{background:var(--warn-soft);color:var(--warn)}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row>*{flex:1}
+  .choices{display:grid;gap:8px}
+  .choices button{padding:14px;font-size:17px;text-align:left}
+  .choices button.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+  .choices button.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+  .pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pairs .col{display:grid;gap:8px;align-content:start}
+  .pairs button{padding:12px 8px;font-size:15px;min-height:54px}
+  .pairs button.sel{background:var(--accent-soft);border-color:var(--accent)}
+  .pairs button.done{visibility:hidden}
+  .pairs button.bad{background:var(--bad-soft);border-color:var(--bad)}
+  .mic{width:96px;height:96px;border-radius:50%;font-size:40px;display:block;margin:10px auto;background:var(--accent);color:#fff;border:none}
+  .mic.rec{background:var(--bad);animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .speak{border:none;background:none;font-size:22px;padding:0 6px;vertical-align:middle}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .stats div{background:var(--bg);border-radius:10px;padding:8px}
+  .stats b{display:block;font-size:20px}
+  .stats small{color:var(--muted);font-size:12px}
+  .result{text-align:center}
+  .result .big{font-size:48px;font-weight:800;margin:8px 0}
+  ul.wrong{text-align:left;padding-left:18px}
+  .hidden{display:none!important}
+  kbd{font:12px monospace;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🇬🇧 Słówka EN</h1>
+    <button class="ghost" id="homeBtn" hidden>✕ Zakończ</button>
+  </header>
+
+  <!-- EKRAN STARTOWY -->
+  <section id="home">
+    <div class="card">
+      <h2>Poziom ogólny</h2>
+      <div class="seg" id="levelSeg"></div>
+      <h2 style="margin-top:14px">Pakiet lotniczy</h2>
+      <div class="modes" id="topicSeg"></div>
+    </div>
+    <div class="card">
+      <h2>Co ćwiczymy</h2>
+      <div class="seg" id="catSeg">
+        <button data-v="words">Słówka</button>
+        <button data-v="phrases">Zwroty</button>
+        <button data-v="both">Oba</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Kierunek</h2>
+      <div class="seg" id="dirSeg">
+        <button data-v="en-pl">EN → PL</button>
+        <button data-v="pl-en">PL → EN</button>
+        <button data-v="mix">Mieszany</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Tryb</h2>
+      <div class="modes" id="modeSeg">
+        <button data-v="type"><b>⌨️ Wpisywanie</b><small>wpisz tłumaczenie</small></button>
+        <button data-v="choice"><b>🔘 Wybór</b><small>1 z 4 odpowiedzi</small></button>
+        <button data-v="pairs"><b>🔗 Pary</b><small>połącz słowa</small></button>
+        <button data-v="speak"><b>🎤 Mówienie</b><small>powiedz na głos</small></button>
+      </div>
+      <div class="hint" id="speakHint"></div>
+    </div>
+    <div class="card">
+      <h2>Postęp – <span id="statLevel"></span></h2>
+      <div class="stats" id="stats"></div>
+      <div class="hint">Słówka, na które odpowiadasz źle, wracają częściej. „Opanowane” = 4 poprawne odpowiedzi z rzędu.</div>
+    </div>
+    <button class="primary" id="startBtn">Start (10 pytań)</button>
+  </section>
+
+  <!-- EKRAN ĆWICZENIA -->
+  <section id="quiz" class="hidden">
+    <div class="bar"><i id="progress"></i></div>
+    <div class="card" id="stage"></div>
+  </section>
+
+  <!-- WYNIK -->
+  <section id="result" class="hidden">
+    <div class="card result" id="resultBox"></div>
+  </section>
+</div>
+
+<script src="words.js"></script>
+<script src="aviation.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const LEVELS = Object.keys(window.LEXICON);
+const SESSION_LEN = 10;
+const STORE = "slowka-en-v1";
+
+// ---------- stan / pamięć ----------
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch(e) {}
+const state = Object.assign({ level:"A2", cat:"words", dir:"mix", mode:"type", progress:{} }, saved);
+if (!window.LEXICON[state.level]) state.level = "A2";
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e) {} };
+
+// ---------- dane ----------
+function itemsFor(level, cat){
+  const L = window.LEXICON[level], cats = cat === "both" ? ["words","phrases"] : [cat];
+  return cats.flatMap(c => (L[c]||[]).map(s => {
+    const [en, pl] = s.split("|");
+    return { id: `${level}:${c}:${en}`, en, pl, cat:c };
+  }));
+}
+const LEX_COUNT = l => window.LEXICON[l].words.length + window.LEXICON[l].phrases.length;
+const box = id => (state.progress[id]?.box) || 0;
+function mark(id, ok){
+  const p = state.progress[id] || { box:0, seen:0, wrong:0 };
+  p.seen++; p.last = Date.now();
+  if (ok) p.box = Math.min(5, p.box + 1); else { p.box = 0; p.wrong++; }
+  state.progress[id] = p; persist();
+}
+// Losowanie ważone: niskie "pudełko" = częściej. Opanowane rzadko, ale nadal czasem.
+function pick(pool, n){
+  const w = it => [8,5,3,2,1,0.5][box(it.id)] * (state.progress[it.id]?.seen ? 1 : 1.5);
+  const arr = pool.slice(), out = [];
+  while (out.length < n && arr.length){
+    const total = arr.reduce((a,it)=>a+w(it),0);
+    let r = Math.random()*total, i = 0;
+    for (; i < arr.length; i++){ r -= w(arr[i]); if (r <= 0) break; }
+    out.push(arr.splice(Math.min(i, arr.length-1),1)[0]);
+  }
+  return out;
+}
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+// ---------- porównywanie odpowiedzi ----------
+const PL_MAP = {ą:"a",ć:"c",ę:"e",ł:"l",ń:"n",ó:"o",ś:"s",ź:"z",ż:"z"};
+function norm(s, lang){
+  s = s.toLowerCase().replace(/\(.*?\)/g," ").replace(/[’`]/g,"'").replace(/\.\.\./g," ");
+  s = s.replace(/[.,!?;:"]/g," ");
+  if (lang === "en"){
+    s = s.replace(/^\s*(to|a|an|the)\s+/,"");
+    s = s.replace(/\b(i'm)\b/g,"i am").replace(/\b(it's)\b/g,"it is").replace(/\b(don't)\b/g,"do not")
+         .replace(/\b(can't)\b/g,"cannot").replace(/\b(i've)\b/g,"i have").replace(/\b(i'll)\b/g,"i will")
+         .replace(/\b(what's)\b/g,"what is").replace(/\b(let's)\b/g,"let us").replace(/\b(doesn't)\b/g,"does not")
+         .replace(/\b(couldn't)\b/g,"could not").replace(/\b(i'd)\b/g,"i would").replace(/\b(that's)\b/g,"that is");
+  }
+  return s.replace(/\s+/g," ").trim();
+}
+const stripPL = s => s.replace(/[ąćęłńóśźż]/g, c => PL_MAP[c]);
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; }
+  return prev[n];
+}
+// zwraca: "ok" | "accent" (brak polskich znaków) | "typo" (literówka) | "bad"
+function check(input, target, lang){
+  const given = norm(input, lang); if (!given) return "bad";
+  let best = "bad";
+  for (const alt of target.split("/")){
+    const t = norm(alt, lang);
+    if (given === t) return "ok";
+    if (lang === "pl" && stripPL(given) === stripPL(t)) best = "accent";
+    else if (best === "bad" && t.length >= 5 && lev(given, t) <= (t.length >= 10 ? 2 : 1)) best = "typo";
+  }
+  return best;
+}
+
+// ---------- mowa ----------
+const synth = window.speechSynthesis;
+function say(text, lang){
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\//g,", ").replace(/\.\.\./g,""));
+  u.lang = lang === "en" ? "en-GB" : "pl-PL"; u.rate = 0.9;
+  const v = synth.getVoices().find(v => v.lang.replace("_","-").startsWith(u.lang.slice(0,2)) && /en-GB|pl-PL/.test(v.lang.replace("_","-")));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const speakBtn = (text, lang) => `<button class="speak" title="Odsłuchaj" onclick='say(${JSON.stringify(text)}, "${lang}")'>🔊</button>`;
+
+// ---------- UI start ----------
+function seg(el, key, onChange){
+  el.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.v === state[key]);
+    b.onclick = () => { state[key] = b.dataset.v; persist(); seg(el,key,onChange); onChange && onChange(); };
+  });
+}
+function renderHome(){
+  const isCEFR = l => /^[ABC][12]$/.test(l);
+  $("#levelSeg").innerHTML = LEVELS.filter(isCEFR).map(l => `<button data-v="${l}">${l}</button>`).join("");
+  $("#topicSeg").innerHTML = LEVELS.filter(l => !isCEFR(l)).map(l => `<button data-v="${esc(l)}"><b>${esc(l)}</b><small>${LEX_COUNT(l)} pozycji</small></button>`).join("");
+  const syncLevel = () => { seg($("#levelSeg"), "level", syncLevel); seg($("#topicSeg"), "level", syncLevel); renderStats(); };
+  syncLevel();
+  seg($("#catSeg"), "cat", renderStats);
+  seg($("#dirSeg"), "dir");
+  seg($("#modeSeg"), "mode", modeHint);
+  renderStats(); modeHint();
+}
+function modeHint(){
+  const h = $("#speakHint");
+  if (state.mode === "speak") h.textContent = SR
+    ? "Zobaczysz słowo i powiesz tłumaczenie do mikrofonu. Na iPhonie działa w Safari (włączone dyktowanie/Siri)."
+    : "Ta przeglądarka nie obsługuje rozpoznawania mowy. Użyj Chrome/Edge na komputerze albo Safari na iPhonie.";
+  else if (state.mode === "pairs") h.textContent = "Każda runda to 5 par do połączenia.";
+  else h.textContent = "";
+}
+function renderStats(){
+  const items = itemsFor(state.level, state.cat);
+  const seen = items.filter(i => state.progress[i.id]);
+  const mastered = items.filter(i => box(i.id) >= 4).length;
+  const weak = seen.filter(i => box(i.id) === 0).length;
+  $("#statLevel").textContent = state.level;
+  $("#stats").innerHTML = [
+    [items.length,"w puli"],[seen.length,"widziane"],[mastered,"opanowane"],[weak,"do powtórki"]
+  ].map(([v,l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("");
+}
+
+// ---------- sesja ----------
+let S = null;
+function show(id){ ["home","quiz","result"].forEach(s => $("#"+s).classList.toggle("hidden", s !== id)); $("#homeBtn").hidden = id === "home"; }
+function start(){
+  const pool = itemsFor(state.level, state.cat);
+  const n = state.mode === "pairs" ? 15 : SESSION_LEN;
+  S = { items: pick(pool, n), i:0, good:0, wrong:[], pool };
+  show("quiz");
+  state.mode === "pairs" ? pairsRound() : next();
+}
+function dirFor(){ return state.dir === "mix" ? (Math.random() < .5 ? "en-pl" : "pl-en") : state.dir; }
+function setProgress(){ $("#progress").style.width = (S.i / S.items.length * 100) + "%"; }
+
+function next(){
+  setProgress();
+  if (S.i >= S.items.length) return finish();
+  const it = S.items[S.i], d = dirFor();
+  const q = d === "en-pl" ? it.en : it.pl, a = d === "en-pl" ? it.pl : it.en;
+  const qLang = d === "en-pl" ? "en" : "pl", aLang = d === "en-pl" ? "pl" : "en";
+  const ctx = { it, q, a, qLang, aLang };
+  ({ type: renderType, choice: renderChoice, speak: renderSpeak })[state.mode](ctx);
+  if (qLang === "en") say(q, "en");
+}
+function header(ctx){
+  return `<div class="sub">${S.i+1} / ${S.items.length} · ${ctx.it.cat === "phrases" ? "zwrot" : "słówko"} · przetłumacz na ${ctx.aLang === "en" ? "angielski" : "polski"}</div>
+    <div class="prompt">${esc(ctx.q)} ${ctx.qLang === "en" ? speakBtn(ctx.q,"en") : ""}</div>`;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function feedback(ctx, res, given){
+  const right = `<b>${esc(ctx.a)}</b> ${speakBtn(ctx.it.en,"en")}`;
+  const ok = res !== "bad";
+  mark(ctx.it.id, ok);
+  if (ok) S.good++; else S.wrong.push(ctx.it);
+  const msg = { ok:"✅ Dobrze!", accent:"✅ Dobrze – pamiętaj o polskich znakach:", typo:"✅ Prawie – mała literówka. Poprawnie:", bad:"❌ Poprawnie:" }[res];
+  const cls = res === "ok" ? "ok" : res === "bad" ? "bad" : "warn";
+  if (ctx.aLang === "en" || res === "bad") say(ctx.it.en, "en");
+  return `<div class="fb ${cls}">${msg} ${res === "ok" ? "" : right}${given !== undefined && res === "bad" && given ? `<div class="hint">Twoja odpowiedź: ${esc(given)}</div>` : ""}</div>
+    <button class="primary" id="nextBtn">Dalej ⏎</button>`;
+}
+function bindNext(){
+  const b = $("#nextBtn"); b.focus();
+  b.onclick = () => { S.i++; next(); };
+}
+
+// --- tryb: wpisywanie
+function renderType(ctx){
+  $("#stage").innerHTML = header(ctx) + `
+    <input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Twoja odpowiedź…">
+    <div class="row"><button id="hintBtn">💡 Podpowiedź</button><button id="skipBtn">Nie wiem</button><button id="okBtn" class="on">Sprawdź</button></div>
+    <div id="fbBox"></div>`;
+  const inp = $("#ans"); inp.focus();
+  let hints = 0;
+  const done = (res) => {
+    inp.disabled = true; document.querySelectorAll("#stage .row button").forEach(b=>b.disabled=true);
+    $("#fbBox").innerHTML = feedback(ctx, res, inp.value); bindNext();
+  };
+  $("#okBtn").onclick = () => inp.value.trim() && done(check(inp.value, ctx.a, ctx.aLang));
+  $("#skipBtn").onclick = () => done("bad");
+  $("#hintBtn").onclick = () => { const first = ctx.a.split("/")[0]; hints++; inp.value = first.slice(0, hints * Math.max(1, Math.ceil(first.length/4))); inp.focus(); };
+  inp.onkeydown = e => { if (e.key === "Enter") $("#okBtn").click(); };
+}
+
+// --- tryb: wybór
+function renderChoice(ctx){
+  const key = ctx.aLang === "en" ? "en" : "pl";
+  const others = shuffle(S.pool.filter(x => x.id !== ctx.it.id && x.cat === ctx.it.cat)).slice(0,3).map(x => x[key]);
+  const opts = shuffle([ctx.a, ...others]);
+  $("#stage").innerHTML = header(ctx) + `<div class="choices">${opts.map((o,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd> ${esc(o)}</button>`).join("")}</div><div id="fbBox"></div>`;
+  const btns = [...document.querySelectorAll(".choices button")];
+  btns.forEach((b,i) => b.onclick = () => {
+    if (b.disabled) return;
+    const ok = opts[i] === ctx.a;
+    btns.forEach((x,j) => { x.disabled = true; if (opts[j] === ctx.a) x.classList.add("ok"); });
+    if (!ok) b.classList.add("bad");
+    $("#fbBox").innerHTML = feedback(ctx, ok ? "ok" : "bad"); bindNext();
+  });
+}
+
+// --- tryb: mówienie
+function renderSpeak(ctx){
+  if (!SR){
+    $("#stage").innerHTML = header(ctx) + `<div class="fb warn">Rozpoznawanie mowy niedostępne w tej przeglądarce. Powiedz odpowiedź na głos i oceń się sam.</div>
+      <div class="row"><button id="reveal">Pokaż odpowiedź</button></div><div id="fbBox"></div>`;
+    $("#reveal").onclick = () => {
+      $("#reveal").disabled = true;
+      $("#fbBox").innerHTML = `<div class="fb">${esc(ctx.a)} ${speakBtn(ctx.it.en,"en")}</div><div class="row"><button id="selfBad">❌ Nie umiałem</button><button id="selfOk" class="on">✅ Umiałem</button></div>`;
+      $("#selfOk").onclick = () => { $("#fbBox").innerHTML = feedback(ctx,"ok"); bindNext(); };
+      $("#selfBad").onclick = () => { $("#fbBox").innerHTML = feedback(ctx,"bad"); bindNext(); };
+    };
+    return;
+  }
+  $("#stage").innerHTML = header(ctx) + `
+    <button class="mic" id="mic">🎤</button>
+    <div class="sub" id="heard">Naciśnij i powiedz po ${ctx.aLang === "en" ? "angielsku" : "polsku"}</div>
+    <div class="row"><button id="skipBtn">Nie wiem</button></div><div id="fbBox"></div>`;
+  let rec = null, finished = false;
+  const done = (res, given) => { finished = true; try{rec&&rec.abort()}catch(e){}; $("#mic").disabled = true; $("#skipBtn").disabled = true; $("#fbBox").innerHTML = feedback(ctx, res, given); bindNext(); };
+  $("#skipBtn").onclick = () => done("bad");
+  $("#mic").onclick = () => {
+    if (finished) return;
+    synth && synth.cancel();
+    rec = new SR(); rec.lang = ctx.aLang === "en" ? "en-GB" : "pl-PL"; rec.interimResults = false; rec.maxAlternatives = 5;
+    const mic = $("#mic"); mic.classList.add("rec"); $("#heard").textContent = "Słucham…";
+    rec.onresult = e => {
+      const alts = [...e.results[0]].map(r => r.transcript);
+      let res = "bad";
+      for (const t of alts){ const r = check(t, ctx.a, ctx.aLang); if (r !== "bad"){ res = r === "accent" ? "ok" : r; break; } }
+      $("#heard").textContent = "Usłyszałem: „" + alts[0] + "”";
+      if (res !== "bad") done(res, alts[0]);
+      else $("#heard").innerHTML = `Usłyszałem: „${esc(alts[0])}” – spróbuj jeszcze raz albo „Nie wiem”.`;
+    };
+    rec.onerror = e => { $("#heard").textContent = e.error === "not-allowed" ? "Brak zgody na mikrofon – zezwól w ustawieniach przeglądarki." : "Nie usłyszałem, spróbuj ponownie."; };
+    rec.onend = () => mic.classList.remove("rec");
+    rec.start();
+  };
+}
+
+// --- tryb: pary
+function pairsRound(){
+  if (S.i >= S.items.length) { setProgress(); return finish(); }
+  setProgress();
+  const chunk = S.items.slice(S.i, S.i + 5);
+  const d = dirFor();
+  const left = chunk.map(it => ({ it, t: d === "en-pl" ? it.en : it.pl }));
+  const right = shuffle(chunk.map(it => ({ it, t: d === "en-pl" ? it.pl : it.en })));
+  const errors = new Set();
+  $("#stage").innerHTML = `<div class="sub">Połącz pary · ${Math.floor(S.i/5)+1} / ${Math.ceil(S.items.length/5)}</div>
+    <div class="pairs"><div class="col" id="L">${left.map((x,i)=>`<button data-i="${i}">${esc(x.t)}</button>`).join("")}</div>
+    <div class="col" id="R">${right.map((x,i)=>`<button data-i="${i}">${esc(x.t)}</button>`).join("")}</div></div><div id="fbBox"></div>`;
+  let selL = null, selR = null, matched = 0;
+  const tryMatch = () => {
+    if (!selL || !selR) return;
+    const a = left[selL.dataset.i].it, b = right[selR.dataset.i].it;
+    if (a.id === b.id){
+      say(a.en, "en");
+      [selL, selR].forEach(x => x.classList.add("done"));
+      mark(a.id, !errors.has(a.id)); if (!errors.has(a.id)) S.good++; else S.wrong.push(a);
+      matched++;
+      if (matched === chunk.length){
+        S.i += chunk.length; setProgress();
+        $("#fbBox").innerHTML = `<button class="primary" id="nextBtn">Dalej ⏎</button>`;
+        $("#nextBtn").focus(); $("#nextBtn").onclick = pairsRound;
+      }
+    } else {
+      errors.add(a.id); errors.add(b.id);
+      [selL, selR].forEach(x => { x.classList.add("bad"); setTimeout(()=>x.classList.remove("bad"), 500); });
+    }
+    [selL, selR].forEach(x => x.classList.remove("sel")); selL = selR = null;
+  };
+  document.querySelectorAll("#L button").forEach(b => b.onclick = () => { if(selL) selL.classList.remove("sel"); selL = b; b.classList.add("sel"); if (d==="en-pl") say(left[b.dataset.i].it.en,"en"); tryMatch(); });
+  document.querySelectorAll("#R button").forEach(b => b.onclick = () => { if(selR) selR.classList.remove("sel"); selR = b; b.classList.add("sel"); tryMatch(); });
+}
+
+function finish(){
+  show("result");
+  const pct = Math.round(S.good / S.items.length * 100);
+  const uniqWrong = [...new Map(S.wrong.map(w => [w.id, w])).values()];
+  $("#resultBox").innerHTML = `<h2>Wynik</h2><div class="big">${pct}%</div>
+    <div class="sub">${S.good} z ${S.items.length} poprawnie ${pct>=90?"🎉":pct>=60?"👍":"💪"}</div>
+    ${uniqWrong.length ? `<div class="card"><h2>Do powtórki</h2><ul class="wrong">${uniqWrong.map(w=>`<li><b>${esc(w.en)}</b> – ${esc(w.pl)} ${speakBtn(w.en,"en")}</li>`).join("")}</ul></div>` : ""}
+    <div class="row">${uniqWrong.length ? `<button id="againWrong">Powtórz błędy</button>` : ""}<button class="on" id="again">Nowa sesja</button></div>
+    <div class="row"><button id="back">Menu</button></div>`;
+  $("#again").onclick = start;
+  $("#back").onclick = goHome;
+  if (uniqWrong.length) $("#againWrong").onclick = () => {
+    S = { items: shuffle(uniqWrong), i:0, good:0, wrong:[], pool:S.pool }; show("quiz");
+    if (state.mode === "pairs") { S.items = uniqWrong.length >= 2 ? S.items : S.items.concat(pick(S.pool.filter(x => x.id !== uniqWrong[0].id), 1)); pairsRound(); } else next();
+  };
+}
+function goHome(){ synth && synth.cancel(); renderHome(); show("home"); }
+
+// skróty klawiszowe na komputerze
+document.addEventListener("keydown", e => {
+  if ($("#quiz").classList.contains("hidden")) return;
+  if (e.key === "Enter" && $("#nextBtn") && document.activeElement !== $("#ans")) { e.preventDefault(); $("#nextBtn").click(); }
+  if (state.mode === "choice" && /^[1-4]$/.test(e.key)) { const b = document.querySelector(`.choices button[data-i="${+e.key-1}"]`); b && b.click(); }
+});
+
+$("#startBtn").onclick = start;
+$("#homeBtn").onclick = goHome;
+if (synth) synth.onvoiceschanged = () => {};
+renderHome();
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
