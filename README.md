@@ -21,8 +21,8 @@ Wtedy to ja zakładam repozytorium i wgrywam każdą nową wersję, a Ty nic nie
 
 ### 1. Przygotuj pliki
 1. Pobierz `slowka-en.zip` i **rozpakuj** go na komputerze (dwuklik na Macu / „Wyodrębnij wszystko” na Windows).
-2. W folderze powinno być 10 plików: `index.html`, `words.js`, `aviation.js`, `manifest.json`, `sw.js`,
-   `icon.svg`, `icon-192.png`, `icon-512.png`, `README.md`, `CLAUDE.md`.
+2. W folderze powinny być pliki `index.html`, `words.js`, `aviation.js`, `manifest.json`, `sw.js`, ikony,
+   `README.md`, `CLAUDE.md` oraz folder `lex` (wgraj go razem z zawartością – przeciągnij cały folder).
    Na GitHub wgrywasz **pliki z folderu, nie samego ZIP-a** – to najczęstszy błąd.
 
 ### 2. Utwórz repozytorium (raz)
@@ -34,7 +34,7 @@ Wtedy to ja zakładam repozytorium i wgrywam każdą nową wersję, a Ty nic nie
 ### 3. Wgraj pliki
 1. Na stronie nowego repo kliknij link **uploading an existing file**
    (albo później: **Add file → Upload files**).
-2. Zaznacz w folderze wszystkie 10 plików i przeciągnij je na stronę.
+2. Zaznacz w folderze wszystkie pliki i folder `lex` i przeciągnij je na stronę.
 3. Na dole, w polu opisu wpisz np. `Wersja 1` → **Commit changes**.
 4. Pliki muszą leżeć w głównym katalogu repo (`index.html` widoczny od razu na liście, nie w podfolderze).
 

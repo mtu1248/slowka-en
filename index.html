@@ -69,14 +69,33 @@
   .mic.rec{background:var(--bad);animation:pulse 1s infinite}
   @keyframes pulse{50%{transform:scale(1.06)}}
   .speak{border:none;background:none;font-size:22px;padding:0 6px;vertical-align:middle}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
   .stats div{background:var(--bg);border-radius:10px;padding:8px}
   .stats b{display:block;font-size:20px}
-  .stats small{color:var(--muted);font-size:12px}
+  .stats small{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
   .result{text-align:center}
   .result .big{font-size:48px;font-weight:800;margin:8px 0}
   ul.wrong{text-align:left;padding-left:18px}
   .hidden{display:none!important}
+  .lbl{display:block;margin-top:10px;font-size:14px;color:var(--muted)}
+  select,input[type=range]{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+  details.hint p{margin:6px 0}
+  .days{display:flex;align-items:flex-end;gap:4px;height:120px;margin:8px 0 4px}
+  .days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+  .days i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+  .days i.zero{background:var(--line)}
+  .days small{font-size:10px;color:var(--muted);margin-top:3px}
+  .daylbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .lvl{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+  .lvl .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden;display:flex}
+  .lvl .track i{display:block;height:100%}
+  .lvl .track i.m{background:var(--ok)}
+  .lvl .track i.s{background:var(--accent);opacity:.45}
+  .lvl span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .summary{font-size:15px;line-height:1.5}
+  table.sess{width:100%;border-collapse:collapse;font-size:14px}
+  table.sess td{padding:6px 4px;border-top:1px solid var(--line)}
+  table.sess td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   kbd{font:12px monospace;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
 </style>
 </head>
@@ -126,8 +145,30 @@
       <div class="stats" id="stats"></div>
       <div class="hint">Słówka, na które odpowiadasz źle, wracają częściej. „Opanowane” = 4 poprawne odpowiedzi z rzędu.</div>
     </div>
+    <div class="card">
+      <h2>🔊 Lektor</h2>
+      <div class="seg" id="accentSeg">
+        <button data-v="en-GB">Brytyjski</button>
+        <button data-v="en-US">Amerykański</button>
+        <button data-v="any">Dowolny</button>
+      </div>
+      <label class="lbl">Głos angielski<select id="voiceSel"></select></label>
+      <label class="lbl">Głos polski<select id="plVoiceSel"></select></label>
+      <label class="lbl">Tempo: <span id="rateVal"></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05"></label>
+      <div class="row"><button id="testVoice">▶︎ Posłuchaj</button></div>
+      <details class="hint"><summary>Jak mieć lepszy, naturalny głos?</summary>
+        <p><b>iPhone:</b> Ustawienia → Dostępność → Treść mówiona → Głosy → Angielski → pobierz głos z dopiskiem <i>Premium</i> lub <i>Ulepszony</i> (np. Serena, Daniel, Ava). Potem wybierz go tutaj. To samo dla polskiego (Zosia/Ewa).</p>
+        <p><b>Mac:</b> Ustawienia systemowe → Dostępność → Treść mówiona → Głos systemowy → Zarządzaj głosami → pobierz wersje Premium.</p>
+        <p><b>Windows:</b> najlepsze głosy ma przeglądarka <b>Microsoft Edge</b> („Microsoft Sonia/Libby Online (Natural)”) – działają od razu.</p>
+        <p>Aplikacja sama wybiera najlepszy dostępny głos (★), możesz go zmienić ręcznie.</p>
+      </details>
+    </div>
     <button class="primary" id="startBtn">Start (10 pytań)</button>
+    <div class="row"><button id="statsBtn">📊 Moje postępy</button></div>
   </section>
+
+  <!-- POSTĘPY -->
+  <section id="progressView" class="hidden"></section>
 
   <!-- EKRAN ĆWICZENIA -->
   <section id="quiz" class="hidden">
@@ -142,17 +183,37 @@
 </div>
 
 <script src="words.js"></script>
+<script src="lex/_loader.js"></script>
+<script src="lex/A1.js"></script><script src="lex/A1b.js"></script>
+<script src="lex/A2.js"></script>
+<script src="lex/B1.js"></script>
+<script src="lex/B2.js"></script>
+<script src="lex/C1.js"></script><script src="lex/C1b.js"></script>
+<script src="lex/C2.js"></script><script src="lex/C2b.js"></script>
 <script src="aviation.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
+const isCEFR = l => /^[ABC][12]$/.test(l);
+// Usuwa duplikaty: to samo słowo zostaje tylko na najniższym poziomie, na którym występuje.
+(function dedupe(){
+  const seen = new Set(), key = s => s.split("|")[0].toLowerCase().replace(/\(.*?\)/g,"").replace(/^to /,"").trim();
+  for (const lv of Object.keys(window.LEXICON)) {
+    const L = window.LEXICON[lv], local = new Set();
+    for (const c of ["words","phrases"]) L[c] = (L[c]||[]).filter(s => {
+      const k = key(s), set = isCEFR(lv) ? seen : local;
+      if (set.has(k)) return false; set.add(k); return true;
+    });
+  }
+})();
 const LEVELS = Object.keys(window.LEXICON);
 const SESSION_LEN = 10;
 const STORE = "slowka-en-v1";
 
 // ---------- stan / pamięć ----------
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch(e) {}
-const state = Object.assign({ level:"A2", cat:"words", dir:"mix", mode:"type", progress:{} }, saved);
+const state = Object.assign({ level:"A2", cat:"words", dir:"mix", mode:"type", progress:{}, daily:{}, sessions:[], voice:"", plVoice:"", rate:0.9, accent:"en-GB" }, saved);
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 if (!window.LEXICON[state.level]) state.level = "A2";
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e) {} };
 
@@ -168,8 +229,12 @@ const LEX_COUNT = l => window.LEXICON[l].words.length + window.LEXICON[l].phrase
 const box = id => (state.progress[id]?.box) || 0;
 function mark(id, ok){
   const p = state.progress[id] || { box:0, seen:0, wrong:0 };
+  const D = state.daily[today()] = state.daily[today()] || { n:0, ok:0, fresh:0, mastered:0 };
+  if (!p.seen) D.fresh++;
+  D.n++; if (ok) D.ok++;
   p.seen++; p.last = Date.now();
-  if (ok) p.box = Math.min(5, p.box + 1); else { p.box = 0; p.wrong++; }
+  if (ok) { p.box = Math.min(5, p.box + 1); if (p.box === 4 && !p.m) { p.m = 1; D.mastered++; } }
+  else { p.box = 0; p.wrong++; }
   state.progress[id] = p; persist();
 }
 // Losowanie ważone: niskie "pudełko" = częściej. Opanowane rzadko, ale nadal czasem.
@@ -222,13 +287,39 @@ function check(input, target, lang){
 
 // ---------- mowa ----------
 const synth = window.speechSynthesis;
+// Ocena jakości głosu: głosy „Premium/Enhanced/Neural/Natural” brzmią dużo lepiej niż domyślne.
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|deranged|hysterical/i;
+function voiceScore(v, lang){
+  const vl = v.lang.replace("_","-");
+  if (!vl.toLowerCase().startsWith(lang)) return -1e9;
+  let s = 0, n = v.name;
+  if (NOVELTY.test(n)) s -= 500;
+  if (/premium/i.test(n)) s += 60;
+  if (/enhanced|ulepszony|rozszerzony/i.test(n)) s += 50;
+  if (/neural|natural/i.test(n)) s += 55;
+  if (/online/i.test(n)) s += 25;
+  if (/siri/i.test(n)) s += 30;
+  if (/google/i.test(n)) s += 20;
+  if (lang === "en") {
+    if (state.accent !== "any" && vl === state.accent) s += 70;
+    if (/serena|daniel|kate|arthur|martha|sonia|libby|ryan|ava|zoe|evan|nathan|samantha|jenny|aria|guy/i.test(n)) s += 15;
+  }
+  if (v.localService === false) s += 5;
+  return s;
+}
+const voicesFor = lang => synth ? synth.getVoices().filter(v => voiceScore(v, lang) > -1e9).sort((a,b) => voiceScore(b,lang) - voiceScore(a,lang)) : [];
+function pickVoice(lang){
+  const list = voicesFor(lang), want = lang === "en" ? state.voice : state.plVoice;
+  return list.find(v => v.voiceURI === want) || list[0] || null;
+}
 function say(text, lang){
   if (!synth) return;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/\//g,", ").replace(/\.\.\./g,""));
-  u.lang = lang === "en" ? "en-GB" : "pl-PL"; u.rate = 0.9;
-  const v = synth.getVoices().find(v => v.lang.replace("_","-").startsWith(u.lang.slice(0,2)) && /en-GB|pl-PL/.test(v.lang.replace("_","-")));
+  const u = new SpeechSynthesisUtterance(text.replace(/\//g,", ").replace(/\.\.\./g,"").replace(/\(.*?\)/g,""));
+  const v = pickVoice(lang);
+  u.lang = v ? v.lang : (lang === "en" ? state.accent.replace("any","en-GB") : "pl-PL");
   if (v) u.voice = v;
+  u.rate = +state.rate || 0.9;
   synth.speak(u);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -250,7 +341,79 @@ function renderHome(){
   seg($("#catSeg"), "cat", renderStats);
   seg($("#dirSeg"), "dir");
   seg($("#modeSeg"), "mode", modeHint);
-  renderStats(); modeHint();
+  renderStats(); modeHint(); renderVoices();
+}
+function renderVoices(){
+  seg($("#accentSeg"), "accent", () => { state.voice = ""; renderVoices(); });
+  const fill = (sel, lang, key) => {
+    const list = voicesFor(lang), cur = pickVoice(lang);
+    sel.innerHTML = list.length
+      ? list.map((v,i) => `<option value="${esc(v.voiceURI)}"${cur && v.voiceURI === cur.voiceURI ? " selected" : ""}>${i === 0 ? "★ " : ""}${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+      : `<option>Brak głosów w tej przeglądarce</option>`;
+    sel.onchange = () => { state[key] = sel.value; persist(); say(lang === "en" ? "Cleared for take-off" : "Zezwalam na start", lang); };
+  };
+  fill($("#voiceSel"), "en", "voice");
+  fill($("#plVoiceSel"), "pl", "plVoice");
+  const r = $("#rate"); r.value = state.rate; $("#rateVal").textContent = (+state.rate).toFixed(2) + "×";
+  r.oninput = () => { state.rate = +r.value; $("#rateVal").textContent = (+r.value).toFixed(2) + "×"; persist(); };
+  $("#testVoice").onclick = () => say("Good morning! The weather is fine, so we are ready for take-off.", "en");
+}
+
+// ---------- postępy ----------
+function dayKeys(n){ const out = []; const d = new Date(); for (let i = n-1; i >= 0; i--){ const x = new Date(d); x.setDate(d.getDate()-i); out.push(today(x)); } return out; }
+function streak(){
+  let s = 0; const d = new Date();
+  if (!state.daily[today(d)]) d.setDate(d.getDate()-1); // dzisiaj jeszcze nie ćwiczyłeś – seria liczy się do wczoraj
+  while (state.daily[today(d)]?.n) { s++; d.setDate(d.getDate()-1); }
+  return s;
+}
+function sumDays(keys){ return keys.reduce((a,k) => { const D = state.daily[k]; if (D){ a.n += D.n; a.ok += D.ok; a.fresh += D.fresh||0; a.mastered += D.mastered||0; } return a; }, {n:0,ok:0,fresh:0,mastered:0}); }
+const pctOf = (a,b) => b ? Math.round(a/b*100) : 0;
+function renderProgress(){
+  const all = sumDays(Object.keys(state.daily));
+  const t = sumDays([today()]), wk = sumDays(dayKeys(7)), prevWk = sumDays(dayKeys(14).slice(0,7));
+  const days = dayKeys(14), max = Math.max(1, ...days.map(k => state.daily[k]?.n || 0));
+  const prog = Object.entries(state.progress);
+  const masteredAll = prog.filter(([,p]) => p.box >= 4).length;
+  const trend = wk.n && prevWk.n ? (wk.n >= prevWk.n ? `więcej niż tydzień wcześniej (${prevWk.n})` : `mniej niż tydzień wcześniej (${prevWk.n})`) : "";
+  const hard = prog.filter(([,p]) => p.wrong > 0 && p.box < 4).sort((a,b) => b[1].wrong - a[1].wrong || a[1].box - b[1].box).slice(0,12);
+  const findItem = id => { const [lv,c,...en] = id.split(":"); const e = en.join(":"); const s = (window.LEXICON[lv]?.[c]||[]).find(x => x.split("|")[0] === e); return s ? { lv, en:e, pl:s.split("|")[1] } : null; };
+  const lvlRow = lv => {
+    const items = itemsFor(lv, "both"), tot = items.length;
+    const m = items.filter(i => box(i.id) >= 4).length, s = items.filter(i => state.progress[i.id]).length;
+    return `<div class="lvl"><span>${esc(lv)}</span><div class="track"><i class="m" style="width:${m/tot*100}%"></i><i class="s" style="width:${(s-m)/tot*100}%"></i></div><span>${m} / ${tot}</span></div>`;
+  };
+  const MODE = { type:"Wpisywanie", choice:"Wybór", pairs:"Pary", speak:"Mówienie" };
+  const sess = state.sessions.slice(-10).reverse();
+  $("#progressView").innerHTML = `
+    <div class="card"><h2>Podsumowanie</h2>
+      <div class="summary">
+        ${all.n ? `Dziś: <b>${t.n}</b> odpowiedzi${t.n ? `, <b>${pctOf(t.ok,t.n)}%</b> poprawnych` : ""}.<br>
+        Ostatnie 7 dni: <b>${wk.n}</b> odpowiedzi, skuteczność <b>${pctOf(wk.ok,wk.n)}%</b>, nowe słowa <b>${wk.fresh}</b>, opanowane <b>${wk.mastered}</b>${trend ? ` – ${trend}` : ""}.<br>
+        Seria: <b>${streak()}</b> ${streak() === 1 ? "dzień" : "dni"} z rzędu ${streak() >= 3 ? "🔥" : ""}` : "Jeszcze nie ma danych. Zrób pierwszą sesję, a tu pojawi się podsumowanie."}
+      </div>
+    </div>
+    <div class="card"><h2>Ogółem</h2>
+      <div class="stats">
+        <div><b>${all.n}</b><small>odpowiedzi</small></div>
+        <div><b>${pctOf(all.ok,all.n)}%</b><small>skuteczność</small></div>
+        <div><b>${prog.length}</b><small>poznane słowa</small></div>
+        <div><b>${masteredAll}</b><small>opanowane</small></div>
+      </div>
+    </div>
+    <div class="card"><h2>Aktywność – 14 dni</h2>
+      <div class="days">${days.map(k => { const D = state.daily[k]; const n = D?.n || 0;
+        return `<div title="${k}: ${n} odp., ${D ? pctOf(D.ok,D.n) : 0}% poprawnych"><small>${n || ""}</small><i class="${n ? "" : "zero"}" style="height:${n/max*85}%"></i></div>`; }).join("")}</div>
+      <div class="daylbl"><span>${days[0].slice(5).split("-").reverse().join(".")}</span><span>dziś</span></div>
+    </div>
+    <div class="card"><h2>Opanowanie poziomów</h2>
+      ${LEVELS.map(lvlRow).join("")}
+      <div class="hint">Zielone = opanowane, niebieskie = już widziane, liczba = opanowane / wszystkie.</div>
+    </div>
+    ${hard.length ? `<div class="card"><h2>Najtrudniejsze słowa</h2><ul class="wrong">${hard.map(([id,p]) => { const it = findItem(id); return it ? `<li><b>${esc(it.en)}</b> – ${esc(it.pl)} <small class="hint">(${esc(it.lv)}, błędy: ${p.wrong})</small> ${speakBtn(it.en,"en")}</li>` : ""; }).join("")}</ul></div>` : ""}
+    ${sess.length ? `<div class="card"><h2>Ostatnie sesje</h2><table class="sess">${sess.map(s => `<tr><td>${new Date(s.t).toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})} ${new Date(s.t).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</td><td>${esc(s.level)} · ${MODE[s.mode]||""}</td><td>${s.good}/${s.n} (${pctOf(s.good,s.n)}%)</td></tr>`).join("")}</table></div>` : ""}
+    <div class="row"><button id="progBack" class="on">← Menu</button></div>`;
+  $("#progBack").onclick = goHome;
 }
 function modeHint(){
   const h = $("#speakHint");
@@ -273,7 +436,7 @@ function renderStats(){
 
 // ---------- sesja ----------
 let S = null;
-function show(id){ ["home","quiz","result"].forEach(s => $("#"+s).classList.toggle("hidden", s !== id)); $("#homeBtn").hidden = id === "home"; }
+function show(id){ ["home","quiz","result","progressView"].forEach(s => $("#"+s).classList.toggle("hidden", s !== id)); $("#homeBtn").hidden = id === "home"; }
 function start(){
   const pool = itemsFor(state.level, state.cat);
   const n = state.mode === "pairs" ? 15 : SESSION_LEN;
@@ -428,12 +591,16 @@ function pairsRound(){
 function finish(){
   show("result");
   const pct = Math.round(S.good / S.items.length * 100);
+  if (!S.logged){ S.logged = true; state.sessions.push({ t:Date.now(), level:state.level, mode:state.mode, n:S.items.length, good:S.good }); state.sessions = state.sessions.slice(-200); persist(); }
+  const T = state.daily[today()] || { n:0, ok:0 };
   const uniqWrong = [...new Map(S.wrong.map(w => [w.id, w])).values()];
   $("#resultBox").innerHTML = `<h2>Wynik</h2><div class="big">${pct}%</div>
     <div class="sub">${S.good} z ${S.items.length} poprawnie ${pct>=90?"🎉":pct>=60?"👍":"💪"}</div>
     ${uniqWrong.length ? `<div class="card"><h2>Do powtórki</h2><ul class="wrong">${uniqWrong.map(w=>`<li><b>${esc(w.en)}</b> – ${esc(w.pl)} ${speakBtn(w.en,"en")}</li>`).join("")}</ul></div>` : ""}
     <div class="row">${uniqWrong.length ? `<button id="againWrong">Powtórz błędy</button>` : ""}<button class="on" id="again">Nowa sesja</button></div>
-    <div class="row"><button id="back">Menu</button></div>`;
+    <div class="hint">Dziś łącznie: ${T.n} odpowiedzi, ${pctOf(T.ok,T.n)}% poprawnych · seria ${streak()} ${streak() === 1 ? "dzień" : "dni"}</div>
+    <div class="row"><button id="back">Menu</button><button id="toStats">📊 Postępy</button></div>`;
+  $("#toStats").onclick = () => { renderProgress(); show("progressView"); };
   $("#again").onclick = start;
   $("#back").onclick = goHome;
   if (uniqWrong.length) $("#againWrong").onclick = () => {
@@ -451,8 +618,9 @@ document.addEventListener("keydown", e => {
 });
 
 $("#startBtn").onclick = start;
+$("#statsBtn").onclick = () => { renderProgress(); show("progressView"); };
 $("#homeBtn").onclick = goHome;
-if (synth) synth.onvoiceschanged = () => {};
+if (synth) synth.onvoiceschanged = () => { if (!$("#home").classList.contains("hidden")) renderVoices(); };
 renderHome();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});

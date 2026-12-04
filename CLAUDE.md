@@ -6,17 +6,19 @@ Statyczna PWA bez builda i bez backendu: działa w przeglądarce na komputerze i
 ## Pliki
 - `index.html` – cała aplikacja (HTML + CSS + JS w jednym pliku).
 - `aviation.js` – pakiet lotniczy (6 tematów), dopisywany do `window.LEXICON` przez `Object.assign`.
-- `words.js` – baza ogólna A1–C2: `window.LEXICON[poziom] = { words:[], phrases:[] }`, wpis `"angielski|polski"`, alternatywy po `/`, nawiasy `( )` = opcjonalny dopisek (ignorowany przy sprawdzaniu).
-- `manifest.json`, `sw.js` (offline, cache `slowka-en-vN`, obecnie v2 – podbij N po każdej zmianie plików), `icon.svg`, `icon-192.png`, `icon-512.png`.
+- `lex/` – rozszerzona baza ogólna: `_loader.js` (funkcja `LX(poziom, kategoria, tekst)`, jedna linia = `angielski|polski`), pliki `A1.js`, `A1b.js`, `A2.js`, `B1.js`, `B2.js`, `C1.js`, `C1b.js`, `C2.js`, `C2b.js`. Nowe słówka dopisuj tu, nowy plik dodaj w `index.html` i `sw.js`.
+- `words.js` – pierwotna baza ogólna A1–C2 (definiuje `window.LEXICON`): `window.LEXICON[poziom] = { words:[], phrases:[] }`, wpis `"angielski|polski"`, alternatywy po `/`, nawiasy `( )` = opcjonalny dopisek (ignorowany przy sprawdzaniu).
+- `manifest.json`, `sw.js` (offline, cache `slowka-en-vN`, obecnie v3 – podbij N po każdej zmianie plików), `icon.svg`, `icon-192.png`, `icon-512.png`.
 - `README.md` – szczegółowa instrukcja: podłączenie GitHuba do Claude, ręczne wgranie przez github.com, Pages, iPhone, aktualizacja.
 
-## Funkcje (v2, 2026-12-04)
-- Poziomy ogólne A1–C2 (A1 84, A2 100, B1 94, B2 70, C1 67, C2 50 wpisów).
-- Pakiet lotniczy (v2): 🛸 Drony i przepisy 91, 📐 SORA i ryzyko 66, 🌦️ Meteo (METAR/TAF) 77, 🗺️ Przestrzeń i NOTAM 67, 📻 Radio i ATC 64, ✈️ Lotnictwo ogólne 80. Razem z ogólnymi ok. 910 wpisów.
+## Funkcje (v3, 2026-12-04)
+- Poziomy ogólne A1–C2 po deduplikacji: A1 717, A2 801, B1 814, B2 683, C1 659, C2 654 (cel Mario: ok. 700 na poziom). Duplikaty usuwa `dedupe()` w index.html – słowo zostaje na najniższym poziomie.
+- Pakiet lotniczy (v2): 🛸 Drony i przepisy 91, 📐 SORA i ryzyko 66, 🌦️ Meteo (METAR/TAF) 77, 🗺️ Przestrzeń i NOTAM 67, 📻 Radio i ATC 64, ✈️ Lotnictwo ogólne 80. Razem ok. 4800 wpisów.
 - Na ekranie startowym: osobno „Poziom ogólny” i „Pakiet lotniczy” (wspólne pole `state.level`; poziomy CEFR rozpoznawane wzorcem /^[ABC][12]$/).
 - Kategoria: słówka / zwroty / oba. Kierunek: EN→PL, PL→EN, mieszany.
 - Tryby: wpisywanie (z podpowiedzią, tolerancja literówek i braku polskich znaków, rozwijanie skrótów I'm/it's…), wybór 1 z 4, łączenie par (5 na rundę, 3 rundy), mówienie (Web Speech API; fallback: samoocena).
-- Wymowa (🔊) przez syntezę mowy en-GB. Powtórki: system pudełek Leitnera (0–5) w localStorage, klucz `slowka-en-v1`; błędne słowa losowane częściej. Wynik + „Powtórz błędy”.
+- Lektor (🔊): `voiceScore()` wybiera najlepszy głos systemowy (Premium/Enhanced/Neural/Natural, odrzuca głosy-zabawki), preferencja akcentu en-GB/en-US/dowolny, ręczny wybór głosu EN i PL, tempo 0.6–1.2. Instrukcja pobrania lepszych głosów (iPhone/Mac/Edge) w aplikacji.
+- Postępy (📊): `state.daily[RRRR-MM-DD] = {n, ok, fresh, mastered}`, `state.sessions` (ostatnie 200). Ekran: podsumowanie dnia i 7 dni z porównaniem do poprzedniego tygodnia, seria dni, wykres 14 dni, opanowanie każdego poziomu, najtrudniejsze słowa, ostatnie sesje. Powtórki: system pudełek Leitnera (0–5) w localStorage, klucz `slowka-en-v1`; błędne słowa losowane częściej. Wynik + „Powtórz błędy”.
 - Skróty na komputerze: Enter = dalej, 1–4 = wybór odpowiedzi.
 
 ## Podgląd
@@ -26,6 +28,7 @@ Artefakt (bez mikrofonu i trybu offline – ograniczenia piaskownicy): https://c
 - Własne listy słówek (import CSV / wklejanie), np. z dokumentów operacyjnych Mario.
 - Ćwiczenie dekodowania całych depesz METAR/TAF i NOTAM.
 - Zdania w kontekście, ćwiczenie słuchania (dyktando), codzienna seria i cel dzienny.
+- Lektor neuronowy z chmury (np. Azure/Google TTS) – wymaga klucza API i backendu.
 - Synchronizacja postępu między komputerem a iPhonem (np. eksport/import kodu lub mały backend).
 
 ## Wdrożenie
