@@ -6,9 +6,9 @@ Statyczna PWA bez builda i bez backendu: działa w przeglądarce na komputerze i
 ## Pliki
 - `index.html` – cała aplikacja (HTML + CSS + JS w jednym pliku).
 - `aviation.js` – pakiet lotniczy (6 tematów), dopisywany do `window.LEXICON` przez `Object.assign`.
-- `lex/` – rozszerzona baza ogólna: `_loader.js` (funkcja `LX(poziom, kategoria, tekst)`, jedna linia = `angielski|polski`), pliki `A1.js`, `A1b.js`, `A2.js`, `B1.js`, `B2.js`, `C1.js`, `C1b.js`, `C2.js`, `C2b.js`. Nowe słówka dopisuj tu, nowy plik dodaj w `index.html` i `sw.js`.
+- `lex/` – rozszerzona baza ogólna: `loader.js` (funkcja `LX(poziom, kategoria, tekst)`, jedna linia = `angielski|polski`), pliki `A1.js`, `A1b.js`, `A2.js`, `B1.js`, `B2.js`, `C1.js`, `C1b.js`, `C2.js`, `C2b.js`. Nowe słówka dopisuj tu, nowy plik dodaj w `index.html` i `sw.js`.
 - `words.js` – pierwotna baza ogólna A1–C2 (definiuje `window.LEXICON`): `window.LEXICON[poziom] = { words:[], phrases:[] }`, wpis `"angielski|polski"`, alternatywy po `/`, nawiasy `( )` = opcjonalny dopisek (ignorowany przy sprawdzaniu).
-- `manifest.json`, `sw.js` (offline, cache `slowka-en-vN`, obecnie v4 – podbij N i `APP_VERSION` w index.html po każdej zmianie plików). SW: sieć najpierw z `cache:"no-cache"`, `updateViaCache:"none"`, sprawdzanie aktualizacji przy starcie i powrocie do aplikacji, automatyczne przeładowanie po aktualizacji. Na ekranie startowym widać numer wersji i liczbę wpisów), `icon.svg`, `icon-192.png`, `icon-512.png`.
+- `manifest.json`, `sw.js` (offline, cache `slowka-en-vN`, obecnie v5 – podbij N i `APP_VERSION` w index.html po każdej zmianie plików). SW: sieć najpierw z `cache:"no-cache"`, `updateViaCache:"none"`, sprawdzanie aktualizacji przy starcie i powrocie do aplikacji, automatyczne przeładowanie po aktualizacji. Na ekranie startowym widać numer wersji i liczbę wpisów), `icon.svg`, `icon-192.png`, `icon-512.png`.
 - `README.md` – szczegółowa instrukcja: podłączenie GitHuba do Claude, ręczne wgranie przez github.com, Pages, iPhone, aktualizacja.
 
 ## Funkcje (v3, 2026-12-04)
@@ -35,3 +35,4 @@ Artefakt (bez mikrofonu i trybu offline – ograniczenia piaskownicy): https://c
 - Repo: https://github.com/mtu1248/slowka-en (publiczne, gałąź main, GitHub Pages z root).
 - Adres aplikacji: https://mtu1248.github.io/slowka-en/
 - Claude ma dostęp przez aplikację Claude na GitHubie i wypycha zmiany bezpośrednio na main. Ręczna ścieżka (README, opcja B) pozostaje jako zapas.
+- UWAGA: GitHub Pages używa Jekylla, który pomija pliki i foldery zaczynające się od `_`. W repo jest `.nojekyll`; mimo to nie nazywaj plików od `_` (tak zniknął `lex/_loader.js` w v3 i telefon widział tylko stare ~70 słów na poziom).
