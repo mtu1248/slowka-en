@@ -165,6 +165,7 @@
     </div>
     <button class="primary" id="startBtn">Start (10 pytań)</button>
     <div class="row"><button id="statsBtn">📊 Moje postępy</button></div>
+    <div class="hint" id="verInfo" style="text-align:center;margin-top:14px"></div>
   </section>
 
   <!-- POSTĘPY -->
@@ -208,6 +209,7 @@ const isCEFR = l => /^[ABC][12]$/.test(l);
 })();
 const LEVELS = Object.keys(window.LEXICON);
 const SESSION_LEN = 10;
+const APP_VERSION = "3.1";
 const STORE = "slowka-en-v1";
 
 // ---------- stan / pamięć ----------
@@ -342,6 +344,8 @@ function renderHome(){
   seg($("#dirSeg"), "dir");
   seg($("#modeSeg"), "mode", modeHint);
   renderStats(); modeHint(); renderVoices();
+  const total = LEVELS.reduce((a,l) => a + LEX_COUNT(l), 0);
+  $("#verInfo").textContent = `Wersja ${APP_VERSION} · ${total} słówek i zwrotów w bazie`;
 }
 function renderVoices(){
   seg($("#accentSeg"), "accent", () => { state.voice = ""; renderVoices(); });
@@ -623,7 +627,16 @@ $("#homeBtn").onclick = goHome;
 if (synth) synth.onvoiceschanged = () => { if (!$("#home").classList.contains("hidden")) renderVoices(); };
 renderHome();
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// Automatyczne aktualizacje: sprawdzaj nową wersję przy starcie i po powrocie do aplikacji, po aktualizacji przeładuj raz.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    reg.update();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update(); });
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>

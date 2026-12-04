@@ -8,7 +8,7 @@ Statyczna PWA bez builda i bez backendu: działa w przeglądarce na komputerze i
 - `aviation.js` – pakiet lotniczy (6 tematów), dopisywany do `window.LEXICON` przez `Object.assign`.
 - `lex/` – rozszerzona baza ogólna: `_loader.js` (funkcja `LX(poziom, kategoria, tekst)`, jedna linia = `angielski|polski`), pliki `A1.js`, `A1b.js`, `A2.js`, `B1.js`, `B2.js`, `C1.js`, `C1b.js`, `C2.js`, `C2b.js`. Nowe słówka dopisuj tu, nowy plik dodaj w `index.html` i `sw.js`.
 - `words.js` – pierwotna baza ogólna A1–C2 (definiuje `window.LEXICON`): `window.LEXICON[poziom] = { words:[], phrases:[] }`, wpis `"angielski|polski"`, alternatywy po `/`, nawiasy `( )` = opcjonalny dopisek (ignorowany przy sprawdzaniu).
-- `manifest.json`, `sw.js` (offline, cache `slowka-en-vN`, obecnie v3 – podbij N po każdej zmianie plików), `icon.svg`, `icon-192.png`, `icon-512.png`.
+- `manifest.json`, `sw.js` (offline, cache `slowka-en-vN`, obecnie v4 – podbij N i `APP_VERSION` w index.html po każdej zmianie plików). SW: sieć najpierw z `cache:"no-cache"`, `updateViaCache:"none"`, sprawdzanie aktualizacji przy starcie i powrocie do aplikacji, automatyczne przeładowanie po aktualizacji. Na ekranie startowym widać numer wersji i liczbę wpisów), `icon.svg`, `icon-192.png`, `icon-512.png`.
 - `README.md` – szczegółowa instrukcja: podłączenie GitHuba do Claude, ręczne wgranie przez github.com, Pages, iPhone, aktualizacja.
 
 ## Funkcje (v3, 2026-12-04)
